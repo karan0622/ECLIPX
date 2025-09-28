@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🌌 2D Meteor Tracker with Alerts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: Arial, sans-serif; }
+  #map { width: 100%; height: 100%; }
+
+  .header {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.7); color: white; padding: 8px 16px;
+    border-radius: 8px; z-index: 1000; font-weight: bold; font-size: 1rem;
+  }
+
+  .controls, .info-panel, .alert-panel {
+    position: absolute; z-index: 1000; padding: 10px; border-radius: 8px;
+    background: rgba(255,255,255,0.9);
+    max-width: 300px;
+    overflow-y: auto;
+  }
+
+  .controls { top: 60px; left: 10px; }
+  .info-panel { top: 60px; right: 10px; background: rgba(0,0,0,0.7); color: white; }
+  .alert-panel { bottom: 10px; left: 50%; transform: translateX(-50%); max-height: 200px; }
+
+  .controls input, .controls button {
+    margin-top: 4px; margin-bottom: 4px; padding: 6px 8px;
+    font-size: 1rem; width: 100%;
+  }
+
+  .alert-item { margin-bottom: 6px; padding: 4px 6px; background: #ffe0e0; border-radius: 4px; }
+
+  @media (max-width: 768px) {
+    .controls, .info-panel { top: auto; bottom: 10px; width: 90%; left: 50%; transform: translateX(-50%); }
+    .controls input, .controls button { font-size: 1.1rem; padding: 8px; }
+  }
+
+  @media (max-width: 480px) {
+    .header { font-size: 0.9rem; padding: 6px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">🌍 2D Meteor Tracker with Alerts</div>
+
+<div class="controls">
+  <label>Min Size (m): <input type="number" id="sizeFilter" value="0" min="0"></label><br>
+  <label>Max Speed (km/s): <input type="number" id="speedFilter" value="100" min="0"></label><br>
+  <button id="applyFilters">Apply Filters</button>
+  <button id="pauseBtn">Pause</button>
+  <button id="playBtn" disabled>Play</button>
+</div>
+
+<div class="info-panel">
+  <h3>Meteor Stats Today</h3>
+  <p>Total: <span id="totalMeteors">0</span></p>
+  <p>Largest: <span id="largestMeteor">0</span> m</p>
+  <p>Fastest: <span id="fastestMeteor">0</span> km/s</p>
+</div>
+
+<div class="alert-panel" id="alertPanel">
+  <h4>⚠ Near-Earth Asteroid Alerts</h4>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const API_KEY = "TXgv1fj48GJjbhwAZVC4kpeQbDEGI6R78ebbmuHY";
+const map = L.map('map').setView([20, 0], 2);
+
+// Map tiles
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+
+let meteorMarkers = [];
+let trails = [];
+let animationPaused = false;
+
+// Color based on speed
+function getMeteorColor(speed) {
+  if (speed < 5) return 'green';
+  else if (speed < 20) return 'yellow';
+  else return 'red';
+}
+
+// Animate meteor with trail (2D)
+function animateMeteor(marker, startLat, startLng, endLat, endLng, size, duration = 3000) {
+  let startTime = null;
+  const trailLatLngs = [[startLat, startLng]];
+  const trailLine = L.polyline(trailLatLngs, { 
+    color: marker.options.color, 
+    weight: Math.max(size/10, 2),
+    opacity: 0.7 
+  }).addTo(map);
+  trails.push(trailLine);
+
+  function step(timestamp) {
+    if (animationPaused) return requestAnimationFrame(step);
+    if (!startTime) startTime = timestamp;
+    const progress = Math.min((timestamp - startTime) / duration, 1);
+
+    const lat = startLat + (endLat - startLat) * progress;
+    const lng = startLng + (endLng - startLng) * progress;
+    marker.setLatLng([lat, lng]);
+
+    trailLatLngs.push([lat, lng]);
+    trailLine.setLatLngs(trailLatLngs);
+
+    if (progress < 1) requestAnimationFrame(step);
+    else {
+      let fade = 0.7;
+      const fadeInterval = setInterval(() => {
+        fade -= 0.05;
+        if (fade <= 0) {
+          map.removeLayer(trailLine);
+          clearInterval(fadeInterval);
+        } else {
+          trailLine.setStyle({ opacity: fade });
+        }
+      }, 100);
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+// Load meteors from NASA API
+async function loadMeteors() {
+  const today = new Date().toISOString().split("T")[0];
+  const url = `https://api.nasa.gov/neo/rest/v1/feed?start_date=${today}&end_date=${today}&api_key=${API_KEY}`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const objects = data.near_earth_objects[today] || [];
+
+    meteorMarkers.forEach(m => map.removeLayer(m));
+    trails.forEach(t => map.removeLayer(t));
+    meteorMarkers = [];
+    trails = [];
+
+    let largest = 0, fastest = 0;
+    const minSize = parseFloat(document.getElementById("sizeFilter").value);
+    const maxSpeed = parseFloat(document.getElementById("speedFilter").value);
+
+    objects.forEach(neo => {
+      const size = neo.estimated_diameter.meters.estimated_diameter_max;
+      const speed = parseFloat(neo.close_approach_data[0].relative_velocity.kilometers_per_second);
+      if (size < minSize || speed > maxSpeed) return;
+
+      const approachDate = neo.close_approach_data[0].close_approach_date;
+      const startLat = Math.random() * 180 - 90;
+      const startLng = Math.random() * 360 - 180;
+      const endLat = startLat + (Math.random() * 10 - 5);
+      const endLng = startLng + (Math.random() * 10 - 5);
+
+      const color = getMeteorColor(speed);
+
+      const marker = L.circleMarker([startLat, startLng], {
+        radius: Math.max(size / 10, 2),
+        color: color,
+        fillColor: color,
+        fillOpacity: 0.7
+      }).addTo(map);
+
+      marker.bindPopup(`
+        <b>${neo.name}</b><br>
+        Size: ${size.toFixed(1)} m<br>
+        Speed: ${speed.toFixed(2)} km/s<br>
+        Approach: ${approachDate}
+      `);
+
+      animateMeteor(marker, startLat, startLng, endLat, endLng, size, 2000 + Math.random()*2000);
+      meteorMarkers.push(marker);
+
+      largest = Math.max(largest, size);
+      fastest = Math.max(fastest, speed);
+    });
+
+    document.getElementById("totalMeteors").innerText = meteorMarkers.length;
+    document.getElementById("largestMeteor").innerText = largest.toFixed(1);
+    document.getElementById("fastestMeteor").innerText = fastest.toFixed(2);
+
+    fetchAlerts();
+
+  } catch(err) {
+    console.error("Error fetching meteor data:", err);
+  }
+}
+
+// Fetch near-Earth asteroid alerts
+async function fetchAlerts() {
+  const alertPanel = document.getElementById("alertPanel");
+  alertPanel.innerHTML = '<h4>⚠ Near-Earth Asteroid Alerts</h4>';
+
+  const today = new Date().toISOString().split("T")[0];
+  const url = `https://api.nasa.gov/neo/rest/v1/feed?start_date=${today}&end_date=${today}&api_key=${API_KEY}`;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const objects = data.near_earth_objects[today] || [];
+
+    objects.forEach(neo => {
+      const closeData = neo.close_approach_data[0];
+      const missDist = parseFloat(closeData.miss_distance.astronomical);
+      if(missDist < 0.05){ // close approach threshold
+        const name = neo.name;
+        const date = closeData.close_approach_date;
+        const au = missDist.toFixed(3);
+
+        const item = document.createElement('div');
+        item.className = 'alert-item';
+        item.innerHTML = `⚠ <b>${name}</b> will pass Earth at ${au} AU on ${date}.<br>
+                          Safety: Stay informed, follow official NASA updates, enjoy the view safely!`;
+        alertPanel.appendChild(item);
+      }
+    });
+  } catch(err){
+    console.error("Error fetching alerts:", err);
+  }
+}
+
+// Controls
+document.getElementById("applyFilters").addEventListener("click", loadMeteors);
+document.getElementById("pauseBtn").addEventListener("click", () => {
+  animationPaused = true;
+  document.getElementById("pauseBtn").disabled = true;
+  document.getElementById("playBtn").disabled = false;
+});
+document.getElementById("playBtn").addEventListener("click", () => {
+  animationPaused = false;
+  meteorMarkers.forEach(marker => marker.redraw());
+  document.getElementById("pauseBtn").disabled = false;
+  document.getElementById("playBtn").disabled = true;
+});
+
+// Initial load
+loadMeteors();
+setInterval(loadMeteors, 10*60*1000); // refresh every 10 minutes
+</script>
+</body>
+</html>

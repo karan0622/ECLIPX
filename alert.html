@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Galaxy Alerts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin:0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0a1a2f;
+      color: #e6f7ff;
+    }
+    header {
+      background: #001428;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #fff;
+    }
+    .alert-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 20px;
+      gap: 15px;
+      padding: 0 10px;
+    }
+    .alert-card {
+      background: rgba(255,255,255,0.05);
+      padding: 15px 20px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 600px;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .alert-card:hover {
+      transform: scale(1.02);
+      background: rgba(255,255,255,0.1);
+    }
+    .alert-title {
+      font-weight: bold;
+      font-size: 1.2em;
+      margin-bottom: 5px;
+      color: #ffcc00;
+    }
+    .alert-date {
+      font-size: 0.85em;
+      color: #ccc;
+      margin-bottom: 10px;
+    }
+    .alert-description {
+      font-size: 1em;
+      line-height: 1.4em;
+    }
+  </style>
+</head>
+<body>
+  <header>Galaxy Alerts</header>
+
+  <div class="alert-container">
+    <div class="alert-card">
+      <div class="alert-title">Meteor Shower Near California</div>
+      <div class="alert-date">2025-09-28</div>
+      <div class="alert-description">
+        A moderate meteor shower observed near California. Stay alert for small meteor sightings in the area.
+      </div>
+    </div>
+
+    <div class="alert-card">
+      <div class="alert-title">Comet Passing Earth</div>
+      <div class="alert-date">2025-09-27</div>
+      <div class="alert-description">
+        Comet Halley is passing relatively close to Earth. Observers might see it in the night sky.
+      </div>
+    </div>
+
+    <div class="alert-card">
+      <div class="alert-title">Potential Meteor Impact Zone</div>
+      <div class="alert-date">2025-09-25</div>
+      <div class="alert-description">
+        Based on satellite data, a small meteorite may impact near the Northern Hemisphere. Estimated size ~2m.
+      </div>
+    </div>
+
+    <div class="alert-card">
+      <div class="alert-title">Meteor Fragment Observed in Brazil</div>
+      <div class="alert-date">2025-09-22</div>
+      <div class="alert-description">
+        A small meteor fragment was observed entering the atmosphere over Brazil. No damages reported.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

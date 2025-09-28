@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meteor Madness - Auth</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="container">
+    <h1 class="logo">Meteor <span>Madness</span></h1>
+
+    <div class="card">
+      <div class="tabs">
+        <button id="tabSignIn" class="active">SIGN IN</button>
+        <button id="tabSignUp">SIGN UP</button>
+      </div>
+
+      <!-- Signup Step 1 -->
+      <form id="nameAvatarForm" class="hidden">
+        <div class="input-group">
+          <span class="icon">👤</span>
+          <input type="text" id="name" placeholder="Your Name" required>
+        </div>
+        <div class="input-group">
+          <span class="icon">🖼️</span>
+          <select id="avatar" required>
+            <option value="" disabled selected>Select Avatar</option>
+            <option value="avatar1.png">Avatar 1</option>
+            <option value="avatar2.png">Avatar 2</option>
+            <option value="avatar3.png">Avatar 3</option>
+          </select>
+        </div>
+        <button type="button" id="nextBtn" class="login-btn">Next</button>
+      </form>
+
+      <!-- Auth Form -->
+      <form id="authForm">
+        <div class="input-group">
+          <span class="icon">📧</span>
+          <input type="email" id="email" placeholder="EMAIL" required>
+        </div>
+        <div class="input-group">
+          <span class="icon">🔑</span>
+          <input type="password" id="password" placeholder="PASSWORD" required>
+        </div>
+        <button type="submit" id="submitBtn" class="login-btn">LOG IN</button>
+      </form>
+
+      <p id="message" class="message"></p>
+      <a href="#" class="forgot">Forgot Password?</a>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

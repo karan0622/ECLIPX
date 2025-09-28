@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meteor Case Studies with Quiz</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #0a0f2c;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  .container {
+    width: 90%;
+    max-width: 900px;
+    margin: 30px auto;
+    background: #1b1f3b;
+    padding: 20px;
+    border-radius: 10px;
+    position: relative;
+  }
+  h1, h2 {
+    text-align: center;
+    color: #ffd700;
+  }
+  /* Bookmark icon styling */
+  .bookmark {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #ffd700;
+    transition: transform 0.2s;
+  }
+  .bookmark:hover {
+    transform: scale(1.2);
+  }
+  .case-list button, .case button {
+    background: #ffd700;
+    color: #000;
+    font-size: 16px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin: 5px 0;
+  }
+  .case, .quiz {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    background: #2b3154;
+    border-radius: 8px;
+  }
+  .paragraph {
+    margin-bottom: 15px;
+    line-height: 1.5;
+  }
+  .question {
+    margin-top: 10px;
+    background: #3c4163;
+    padding: 10px;
+    border-radius: 6px;
+  }
+  .options label {
+    display: block;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .result {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #0f0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- Bookmark Icon -->
+  <div class="bookmark" id="bookmark" onclick="bookmarkCase()">🔖</div>
+  <h1>Meteor Case Studies</h1>
+
+  <!-- Case Study Buttons -->
+  <div class="case-list">
+    <button onclick="showCase(1)">1. Chelyabinsk Meteor (Russia, 2013)</button>
+    <button onclick="showCase(2)">2. Tunguska Event (Siberia, 1908)</button>
+    <button onclick="showCase(3)">3. Peekskill Meteorite (USA, 1992)</button>
+    <button onclick="showCase(4)">4. Sylacauga Meteorite (USA, 1954)</button>
+    <button onclick="showCase(5)">5. Carancas Impact (Peru, 2007)</button>
+  </div>
+
+  <!-- ================= Case Study 1 ================= -->
+  <div id="case1" class="case">
+    <h2>Chelyabinsk Meteor (Russia, 2013)</h2>
+    <div class="paragraph">
+      On February 15, 2013, a 20-meter meteoroid entered Earth’s atmosphere over Chelyabinsk, Russia.
+      Traveling at 19 km/s, it exploded with a force of 500 kilotons of TNT.
+      The shockwave shattered windows and damaged over 7,000 buildings across six cities.
+      More than 1,600 people were injured, mostly from flying glass.
+      The fireball was captured by many dashcams, making it highly documented.
+      Scientists used it to study near-Earth object hazards.
+    </div>
+    <button onclick="showQuiz(1)">Show Quiz</button>
+    <div id="quiz1" class="quiz">
+      <div class="question"><p>Q1. When did the Chelyabinsk meteor event occur?</p>
+        <div class="options">
+          <label><input type="radio" name="q1" value="a"> Jan 15, 2012</label>
+          <label><input type="radio" name="q1" value="b"> Feb 15, 2013</label>
+          <label><input type="radio" name="q1" value="c"> Mar 20, 2014</label>
+          <label><input type="radio" name="q1" value="d"> Dec 10, 2011</label>
+        </div>
+      </div>
+      <div class="question"><p>Q2. How large was the Chelyabinsk meteoroid?</p>
+        <div class="options">
+          <label><input type="radio" name="q2" value="a"> 5 meters</label>
+          <label><input type="radio" name="q2" value="b"> 10 meters</label>
+          <label><input type="radio" name="q2" value="c"> 20 meters</label>
+          <label><input type="radio" name="q2" value="d"> 50 meters</label>
+        </div>
+      </div>
+      <div class="question"><p>Q3. How powerful was the explosion?</p>
+        <div class="options">
+          <label><input type="radio" name="q3" value="a"> 50 kilotons TNT</label>
+          <label><input type="radio" name="q3" value="b"> 500 kilotons TNT</label>
+          <label><input type="radio" name="q3" value="c"> 5 megatons TNT</label>
+          <label><input type="radio" name="q3" value="d"> 15 megatons TNT</label>
+        </div>
+      </div>
+      <div class="question"><p>Q4. What injured most people?</p>
+        <div class="options">
+          <label><input type="radio" name="q4" value="a"> Falling rocks</label>
+          <label><input type="radio" name="q4" value="b"> Fire</label>
+          <label><input type="radio" name="q4" value="c"> Broken glass</label>
+          <label><input type="radio" name="q4" value="d"> Earthquake tremors</label>
+        </div>
+      </div>
+      <div class="question"><p>Q5. Why is it famous?</p>
+        <div class="options">
+          <label><input type="radio" name="q5" value="a"> Largest ever</label>
+          <label><input type="radio" name="q5" value="b"> Captured on dashcams</label>
+          <label><input type="radio" name="q5" value="c"> Destroyed forests</label>
+          <label><input type="radio" name="q5" value="d"> Hit a car</label>
+        </div>
+      </div>
+      <button onclick="checkQuiz(1)">Submit Quiz</button>
+      <div id="result1" class="result"></div>
+    </div>
+  </div>
+
+  <!-- ================= Case Study 2 ================= -->
+  <div id="case2" class="case">
+    <h2>Tunguska Event (Siberia, 1908)</h2>
+    <div class="paragraph">
+      On June 30, 1908, a massive explosion occurred over the Tunguska River basin.
+      A meteoroid or comet fragment 50–60 meters wide exploded midair, releasing 10–15 megatons TNT.
+      80 million trees were flattened across 2,000 km².
+      Witnesses saw bright flash, fiery skies, and shockwaves far away.
+      No confirmed human deaths, but some animals were killed.
+    </div>
+    <button onclick="showQuiz(2)">Show Quiz</button>
+    <div id="quiz2" class="quiz">
+      <div class="question"><p>Q6. When did it occur?</p>
+        <div class="options">
+          <label><input type="radio" name="q6" value="a"> June 30, 1908</label>
+          <label><input type="radio" name="q6" value="b"> July 15, 1910</label>
+          <label><input type="radio" name="q6" value="c"> May 5, 1920</label>
+          <label><input type="radio" name="q6" value="d"> Aug 12, 1905</label>
+        </div>
+      </div>
+      <div class="question"><p>Q7. What caused it?</p>
+        <div class="options">
+          <label><input type="radio" name="q7" value="a"> Satellite debris</label>
+          <label><input type="radio" name="q7" value="b"> Comet fragment or meteoroid</label>
+          <label><input type="radio" name="q7" value="c"> Asteroid dust</label>
+          <label><input type="radio" name="q7" value="d"> Spacecraft crash</label>
+        </div>
+      </div>
+      <div class="question"><p>Q8. Energy released?</p>
+        <div class="options">
+          <label><input type="radio" name="q8" value="a"> 500 kilotons</label>
+          <label><input type="radio" name="q8" value="b"> 1 megaton</label>
+          <label><input type="radio" name="q8" value="c"> 10–15 megatons</label>
+          <label><input type="radio" name="q8" value="d"> 50 megatons</label>
+        </div>
+      </div>
+      <div class="question"><p>Q9. How many trees flattened?</p>
+        <div class="options">
+          <label><input type="radio" name="q9" value="a"> 10 million</label>
+          <label><input type="radio" name="q9" value="b"> 40 million</label>
+          <label><input type="radio" name="q9" value="c"> 80 million</label>
+          <label><input type="radio" name="q9" value="d"> 100 million</label>
+        </div>
+      </div>
+      <div class="question"><p>Q10. Why no human deaths?</p>
+        <div class="options">
+          <label><input type="radio" name="q10" value="a"> Over ocean</label>
+          <label><input type="radio" name="q10" value="b"> Remote forest</label>
+          <label><input type="radio" name="q10" value="c"> Blast weak</label>
+          <label><input type="radio" name="q10" value="d"> People hid</label>
+        </div>
+      </div>
+      <button onclick="checkQuiz(2)">Submit Quiz</button>
+      <div id="result2" class="result"></div>
+    </div>
+  </div>
+
+  <!-- ================= Case Study 3 ================= -->
+  <div id="case3" class="case">
+    <h2>Peekskill Meteorite (USA, 1992)</h2>
+    <div class="paragraph">
+     On October 9, 1992, a bright fireball streaked across the eastern United States, seen by thousands of people. A 12-kilogram meteorite eventually fell in Peekskill, New York, striking a parked Chevrolet Malibu and crushing its trunk. The fireball was recorded on 16 separate video cameras, many at football games, making it one of the best-documented meteorite falls ever. The car later became a museum exhibit. This event showed how space rocks can directly affect human property.
+    </div>
+    <button onclick="showQuiz(3)">Show Quiz</button>
+    <div id="quiz3" class="quiz">
+      <div class="question"><p>Q11. When did it fall?</p>
+        <div class="options">
+          <label><input type="radio" name="q11" value="a"> Oct 9, 1992</label>
+          <label><input type="radio" name="q11" value="b"> Sep 15, 1985</label>
+          <label><input type="radio" name="q11" value="c"> Dec 1, 1990</label>
+          <label><input type="radio" name="q11" value="d"> Jul 7, 1995</label>
+        </div>
+      </div>
+      <div class="question"><p>Q12. What did it strike?</p>
+        <div class="options">
+          <label><input type="radio" name="q12" value="a"> House roof</label>
+          <label><input type="radio" name="q12" value="b"> Parked car</label>
+          <label><input type="radio" name="q12" value="c"> Tree</label>
+          <label><input type="radio" name="q12" value="d"> Power pole</label>
+        </div>
+      </div>
+      <div class="question"><p>Q13. Weight of meteorite?</p>
+        <div class="options">
+          <label><input type="radio" name="q13" value="a"> 5 kg</label>
+          <label><input type="radio" name="q13" value="b"> 8 kg</label>
+          <label><input type="radio" name="q13" value="c"> 12 kg</label>
+          <label><input type="radio" name="q13" value="d"> 25 kg</label>
+        </div>
+      </div>
+      <div class="question"><p>Q14. Why well-documented?</p>
+        <div class="options">
+          <label><input type="radio" name="q14" value="a"> 16 cameras</label>
+          <label><input type="radio" name="q14" value="b"> Scientists predicted</label>
+          <label><input type="radio" name="q14" value="c"> Live TV</label>
+          <label><input type="radio" name="q14" value="d"> Seen by astronomers</label>
+        </div>
+      </div>
+      <div class="question"><p>Q15. What happened to car?</p>
+        <div class="options">
+          <label><input type="radio" name="q15" value="a"> Repaired</label>
+          <label><input type="radio" name="q15" value="b"> Destroyed</label>
+          <label><input type="radio" name="q15" value="c"> Museum display</label>
+          <label><input type="radio" name="q15" value="d"> Auctioned</label>
+        </div>
+      </div>
+      <button onclick="checkQuiz(3)">Submit Quiz</button>
+      <div id="result3" class="result"></div>
+    </div>
+  </div>
+  <!-- ================= Case Study 4 ================= -->
+  <div id="case4" class="case">
+    <h2>Sylacauga Meteorite (USA, 1954)</h2>
+    <div class="paragraph">
+      On November 30, 1954, a 4-kg meteoroid fell in Sylacauga, Alabama.
+      It crashed through the roof of a home and struck Ann Hodges, who was resting on a couch.
+      She suffered severe bruising but survived, becoming the first confirmed person injured by a meteorite.
+      Legal disputes arose over ownership of the rock.
+      Eventually, it was donated to the Alabama Museum of Natural History.
+    </div>
+    <button onclick="showQuiz(4)">Show Quiz</button>
+    <div id="quiz4" class="quiz">
+      <div class="question"><p>Q16. Where did it fall?</p>
+        <div class="options">
+          <label><input type="radio" name="q16" value="a"> Florida</label>
+          <label><input type="radio" name="q16" value="b"> Alabama</label>
+          <label><input type="radio" name="q16" value="c"> Texas</label>
+          <label><input type="radio" name="q16" value="d"> Georgia</label>
+        </div>
+      </div>
+      <div class="question"><p>Q17. Who was injured?</p>
+        <div class="options">
+          <label><input type="radio" name="q17" value="a"> Mary Johnson</label>
+          <label><input type="radio" name="q17" value="b"> Ann Hodges</label>
+          <label><input type="radio" name="q17" value="c"> Sarah Clark</label>
+          <label><input type="radio" name="q17" value="d"> Jane Lewis</label>
+        </div>
+      </div>
+      <div class="question"><p>Q18. Nature of injury?</p>
+        <div class="options">
+          <label><input type="radio" name="q18" value="a"> Broken bones</label>
+          <label><input type="radio" name="q18" value="b"> Severe cuts</label>
+          <label><input type="radio" name="q18" value="c"> Bruises from impact</label>
+          <label><input type="radio" name="q18" value="d"> Poisoning</label>
+        </div>
+      </div>
+      <div class="question"><p>Q19. What dispute arose?</p>
+        <div class="options">
+          <label><input type="radio" name="q19" value="a"> Ownership of meteorite</label>
+          <label><input type="radio" name="q19" value="b"> Car insurance claim</label>
+          <label><input type="radio" name="q19" value="c"> Government fines</label>
+          <label><input type="radio" name="q19" value="d"> Neighbor property damage</label>
+        </div>
+      </div>
+      <div class="question"><p>Q20. Where is it today?</p>
+        <div class="options">
+          <label><input type="radio" name="q20" value="a"> Private collection</label>
+          <label><input type="radio" name="q20" value="b"> Smithsonian Museum</label>
+          <label><input type="radio" name="q20" value="c"> Alabama Museum of Natural History</label>
+          <label><input type="radio" name="q20" value="d"> Destroyed in fire</label>
+        </div>
+      </div>
+      <button onclick="checkQuiz(4)">Submit Quiz</button>
+      <div id="result4" class="result"></div>
+    </div>
+  </div>
+
+  <!-- ================= Case Study 5 ================= -->
+  <div id="case5" class="case">
+    <h2>Carancas Impact (Peru, 2007)</h2>
+    <div class="paragraph">
+      On September 15, 2007, a stony meteorite about 1 meter in diameter struck near Carancas, Peru.
+      Unlike most small meteoroids that explode in the atmosphere, this one stayed intact and created a 13-meter-wide crater.
+      Impact released arsenic-rich gases, causing nausea, headaches, and respiratory problems among local residents.
+      Scientists investigated the unusual health effects.
+      Carancas remains a rare example of a small meteorite forming a significant crater.
+    </div>
+    <button onclick="showQuiz(5)">Show Quiz</button>
+    <div id="quiz5" class="quiz">
+      <div class="question"><p>Q21. When did it strike?</p>
+        <div class="options">
+          <label><input type="radio" name="q21" value="a"> Sept 15, 2007</label>
+          <label><input type="radio" name="q21" value="b"> Oct 9, 1992</label>
+          <label><input type="radio" name="q21" value="c"> June 30, 1908</label>
+          <label><input type="radio" name="q21" value="d"> Nov 30, 1954</label>
+        </div>
+      </div>
+      <div class="question"><p>Q22. Crater width?</p>
+        <div class="options">
+          <label><input type="radio" name="q22" value="a"> 5 m</label>
+          <label><input type="radio" name="q22" value="b"> 10 m</label>
+          <label><input type="radio" name="q22" value="c"> 13 m</label>
+          <label><input type="radio" name="q22" value="d"> 25 m</label>
+        </div>
+      </div>
+      <div class="question"><p>Q23. Why did villagers fall sick?</p>
+        <div class="options">
+          <label><input type="radio" name="q23" value="a"> Meteorite radiation</label>
+          <label><input type="radio" name="q23" value="b"> Heat waves</label>
+          <label><input type="radio" name="q23" value="c"> Arsenic-rich gases from groundwater</label>
+          <label><input type="radio" name="q23" value="d"> Dust from rocks</label>
+        </div>
+      </div>
+      <div class="question"><p>Q24. Meteorite size?</p>
+        <div class="options">
+          <label><input type="radio" name="q24" value="a"> 0.2 m</label>
+          <label><input type="radio" name="q24" value="b"> 0.6–1 m</label>
+          <label><input type="radio" name="q24" value="c"> 10 m</label>
+          <label><input type="radio" name="q24" value="d"> 50 m</label>
+        </div>
+      </div>
+      <div class="question"><p>Q25. Why unusual?</p>
+        <div class="options">
+          <label><input type="radio" name="q25" value="a"> Small meteorite created crater</label>
+          <label><input type="radio" name="q25" value="b"> Caused floods</label>
+          <label><input type="radio" name="q25" value="c"> Hit a car</label>
+          <label><input type="radio" name="q25" value="d"> Started forest fire</label>
+        </div>
+      </div>
+      <button onclick="checkQuiz(5)">Submit Quiz</button>
+      <div id="result5" class="result"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const answers = {
+  1: {q1:"b",q2:"c",q3:"b",q4:"c",q5:"b"},
+  2: {q6:"a",q7:"b",q8:"c",q9:"c",q10:"b"},
+  3: {q11:"a",q12:"b",q13:"c",q14:"a",q15:"c"},
+  4: {q16:"b",q17:"b",q18:"c",q19:"a",q20:"c"},
+  5: {q21:"a",q22:"c",q23:"c",q24:"b",q25:"a"}
+};
+
+// Show selected case study
+function showCase(num){
+  document.querySelectorAll('.case').forEach(c=>c.style.display='none');
+  document.querySelector('#case'+num).style.display='block';
+  localStorage.setItem('currentCase', num);
+}
+
+// Show quiz
+function showQuiz(num){
+  document.querySelectorAll('.quiz').forEach(q=>q.style.display='none');
+  document.querySelector('#quiz'+num).style.display='block';
+}
+
+// Check quiz
+function checkQuiz(num){
+  const quiz=document.querySelector('#quiz'+num);
+  const resultDiv=document.querySelector('#result'+num);
+  resultDiv.innerHTML="";
+  let score=0;
+  const ans=answers[num];
+  for(let q in ans){
+    let selected=quiz.querySelector(`input[name=${q}]:checked`);
+    if(selected && selected.value===ans[q]) score++;
+  }
+  resultDiv.innerHTML="Your score: "+score+"/"+Object.keys(ans).length;
+}
+
+// Bookmark
+function bookmarkCase(){
+  const current = localStorage.getItem('currentCase');
+  if(current){
+    alert('Bookmarked Case Study '+current);
+    localStorage.setItem('bookmark', current);
+  } else {
+    alert('Select a case study to bookmark first!');
+  }
+}
+
+// Load bookmark on page load
+window.onload = ()=>{
+  const bm=localStorage.getItem('bookmark');
+  if(bm) showCase(bm);
+};
+</script>
+</body>
+</html>

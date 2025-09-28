@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Galaxy App Home With Video Background</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700" rel="stylesheet"/>
+  <link rel="stylesheet" href="home.css" />
+  <style>
+    /* Globe modal */
+    #globe-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.9);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+    #globe-container {
+      width: 80vw;
+      height: 80vh;
+    }
+    #globe-close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 30px;
+      color: white;
+      cursor: pointer;
+    }
+    /* Tooltip */
+    #tooltip {
+      position: absolute;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 5px;
+      pointer-events: none;
+      display: none;
+      font-size: 14px;
+      z-index: 2000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background video -->
+  <video autoplay muted loop playsinline id="bg-video">
+    <source src="background.mp4" type="video/mp4" />
+  </video>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="left-panel">
+      <div class="profile-container">
+        <div class="profile-pic" id="profile-pic"></div>
+        <div class="dropdown-content" id="profile-dropdown">
+          <a href="#">Edit Profile</a>
+          <a href="#">Bookmark</a>
+          <a href="#">My Claims</a>
+          <a href="#">Show QR</a>
+          <a href="#">Account Settings</a>
+          <a href="#">Theme</a>
+          <a href="#">Language</a>
+          <a href="#">Logout</a>
+        </div>
+      </div>
+      <div class="home-title" id="home-title">Username</div>
+    </div>
+    <div class="search-alert-container">
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="Search" />
+        <button id="search-btn">🔍</button>
+      </div>
+      <div class="alert-button" title="Alerts">⚠️</div>
+    </div>
+  </div>
+
+  <!-- Info boxes -->
+  <div class="info-boxes">
+    <div class="info-box">
+      <div class="info-number">22K</div>
+      <div class="info-text">Meteor Observations</div>
+    </div>
+    <div class="info-box">
+      <div class="info-number">60K</div>
+      <div class="info-text">Tracked Objects</div>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <section id="intro-section">
+      <h1 id="intro-heading"></h1>
+      <div id="rocket">🚀</div>
+      <p id="intro-subheading" style="font-weight:600; font-size:1.3rem;">Dive into interactive maps, timelines and fun facts about meteorites</p>
+    </section>
+
+    <section class="grid-main">
+      <a href="tracker.html" target="_blank" class="nav-box">Live Tracking</a>
+      <a href="funzone.html" target="_blank" class="nav-box">Fun Zone</a>
+      <a href="impact.html" target="_blank" class="nav-box">Impact Simulator</a>
+      <a href="education.html" target="_blank" class="nav-box">Educational Info</a>
+      <a href="insight.html" target="_blank" class="nav-box">Insights</a>
+      <a href="astro.html" target="_blank" class="nav-box">Astro Strike</a>
+    </section>
+
+    <div class="fun-fact-bar" id="fun-fact">Fun Fact: The fastest meteor travels at over 70 km per second!</div>
+  </div>
+
+  <!-- Globe icon -->
+  <div id="globe-icon" title="Real-time Globe">🌍</div>
+
+  <!-- Globe modal -->
+  <div id="globe-modal">
+    <span id="globe-close">&times;</span>
+    <div id="globe-container"></div>
+    <div id="tooltip"></div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="//unpkg.com/three"></script>
+  <script src="//unpkg.com/globe.gl"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+
+  <script>
+    // ===== Profile & Name =====
+    const profilePic=document.getElementById('profile-pic');
+    const profileDropdown=document.getElementById('profile-dropdown');
+    const homeTitle=document.getElementById('home-title');
+    let defaultUser={name:"Username",avatar:"👤"};
+    let storedUser={};
+    try{storedUser=JSON.parse(localStorage.getItem('user'))||{};}catch(e){storedUser={};}
+    const user={name:storedUser.name||defaultUser.name,avatar:storedUser.avatar||defaultUser.avatar};
+    homeTitle.textContent=user.name; profilePic.textContent=user.avatar;
+    profilePic.addEventListener('click',()=>{profileDropdown.style.display=profileDropdown.style.display==='block'?'none':'block';});
+    window.addEventListener('click',(e)=>{if(!profilePic.contains(e.target)&&!profileDropdown.contains(e.target))profileDropdown.style.display='none';});
+
+    // ===== Fun Facts =====
+    const funFacts=[ 
+      "The fastest meteor travels at over 70 km per second!",
+      "Meteors can reach 3,000°C entering atmosphere.",
+      "Most meteors burn up before reaching Earth.",
+      "Meteor showers occur from comet debris.",
+      "Largest meteorite found weighed 60 tons.",
+      "Meteorites reveal solar system history.",
+      "Shooting stars are meteors burning up."
+    ];
+    const funFactEl=document.getElementById('fun-fact');
+    function changeFunFact(){funFactEl.textContent="Fun Fact: "+funFacts[Math.floor(Math.random()*funFacts.length)];}
+    setInterval(changeFunFact,10000);window.onload=changeFunFact;
+
+    // ===== Heading & Subheading Animation (Two Formal Colors) =====
+    const introHeading = document.getElementById("intro-heading");
+    const rocket = document.getElementById("rocket");
+    const introSubheading = document.getElementById("intro-subheading");
+    const headingWords = "Explore Meteors Around the World".split(" ");
+    const colors = ["#1a237e", "#bfa32f"]; // two formal colors
+    const tl = gsap.timeline({defaults:{duration:0.6, ease:"power2.out"}});
+    headingWords.forEach((word, i) => {
+      const span = document.createElement("span");
+      span.textContent = word + " ";
+      span.style.opacity = 0;
+      span.style.color = colors[i % colors.length];
+      span.style.fontWeight = "700";
+      span.style.fontSize = "2.2rem";
+      span.style.textShadow = "2px 2px 5px rgba(0,0,0,0.4)";
+      introHeading.appendChild(span);
+      tl.to(span, {opacity:1, y:-15, duration:0.6}, i*0.15)
+        .to(span, {y:0, duration:0.3}, i*0.15 + 0.6);
+    });
+    tl.to(introSubheading, {opacity:1, y:-5, duration:1, ease:"power2.out"}, "-=0.3");
+    gsap.to(rocket, {y: -15, repeat: -1, yoyo: true, ease: "sine.inOut", duration: 2});
+
+    // ===== Search Feature =====
+    const searchBtn=document.getElementById("search-btn");
+    const searchInput=document.getElementById("search-input");
+    const pageMap={
+      "live tracking":"tracker.html",
+      "fun zone":"funzone.html",
+      "leaderboard":"leaderboard.html",
+      "educational info":"education.html",
+      "insights":"insight.html",
+      "astro strike":"astro.html",
+      "impact simulator":"impact.html"
+    };
+    searchBtn.addEventListener("click",()=>{
+      const query=searchInput.value.trim().toLowerCase();
+      if(pageMap[query]){window.open(pageMap[query],"_blank");}
+      else{alert("No matching section found. Try: Live Tracking, Fun Zone, Impact Simulator, Educational Info, Insights, or Astro Strike.");}
+    });
+
+    // ===== Alert Button Feature =====
+    const alertBtn = document.querySelector('.alert-button');
+    alertBtn.addEventListener('click', () => {
+      window.open('alert.html', '_blank'); // opens the alert page in a new tab
+    });
+
+    // ===== Globe Feature =====
+    const globeModal = document.getElementById("globe-modal");
+    const globeClose = document.getElementById("globe-close");
+    const globeIcon = document.getElementById("globe-icon");
+    const globeContainer = document.getElementById("globe-container");
+    const tooltip = document.getElementById("tooltip");
+
+    globeIcon.addEventListener("click", () => {
+      globeModal.style.display = "flex";
+
+      if (!globeContainer.hasChildNodes()) {
+        const world = Globe()(globeContainer)
+          .globeImageUrl("//unpkg.com/three-globe/example/img/earth-night.jpg")
+          .backgroundImageUrl("//unpkg.com/three-globe/example/img/night-sky.png")
+          .pointOfView({ lat: 20, lng: 80, altitude: 2.5 });
+
+        const impactSites = [
+          { lat: 60.9, lng: 101.9, name: "Tunguska (1908)" },
+          { lat: 55.2, lng: 61.4, name: "Chelyabinsk (2013)" },
+          { lat: 34.47, lng: -85.97, name: "Sylacauga (1954)" },
+          { lat: 40.3, lng: -74.0, name: "Peekskill (1992)" },
+          { lat: -15.9, lng: -70.8, name: "Carancas (2007)" }
+        ];
+        world.labelsData(impactSites)
+          .labelLat(d => d.lat)
+          .labelLng(d => d.lng)
+          .labelText(d => d.name)
+          .labelColor(() => "red")
+          .labelSize(1.5)
+          .labelDotRadius(0.5);
+
+        fetch("https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson")
+          .then(res => res.json())
+          .then(countries => {
+            let hoverCountry = null;
+            world.polygonsData(countries.features)
+              .polygonCapColor(d => d === hoverCountry ? "rgba(0,255,100,0.8)" : "rgba(0,100,200,0.3)")
+              .polygonSideColor(() => "rgba(0,100,200,0.15)")
+              .polygonStrokeColor(() => "#111")
+              .onPolygonHover(d => {
+                hoverCountry = d || null;
+                tooltip.style.display = hoverCountry ? "block" : "none";
+                if (hoverCountry) tooltip.innerHTML = hoverCountry.properties.name;
+                world.polygonsData(countries.features);
+              });
+          });
+
+        globeContainer.addEventListener("mousemove", e => {
+          tooltip.style.left = e.pageX + 10 + "px";
+          tooltip.style.top = e.pageY + 10 + "px";
+        });
+
+        (function animate() {
+          requestAnimationFrame(animate);
+          world.scene().rotation.y += 0.002;
+          const time = Date.now() * 0.0001;
+          world.scene().rotation.x = Math.sin(time) * 0.1;
+          world.scene().rotation.z = Math.cos(time) * 0.1;
+        })();
+      }
+    });
+
+    globeClose.addEventListener("click", () => {
+      globeModal.style.display = "none";
+    });
+  </script>
+  <script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="HfY4NyMSKXNsEMQS1HC4O";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+</body>
+</html>

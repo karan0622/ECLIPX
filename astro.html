@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DART Simulation with Realistic Meteor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;}
+#container{width:100%;height:100vh;}
+.label{position:absolute;top:10px;left:10px;padding:8px 12px;background: rgba(0,0,0,0.25);color:#ddd;font-family: Arial,sans-serif;border-radius:8px;}
+</style>
+</head>
+<body>
+<div id="container"></div>
+<div class="label">Satellite collides with meteor before it reaches Earth.</div>
+
+<script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+<script>
+(async function(){
+const container=document.getElementById('container');
+const scene=new THREE.Scene();
+
+// Renderer
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+// Camera
+const camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,0.1,20000);
+camera.position.set(0,800,1800);
+camera.lookAt(0,0,0);
+
+// Lights
+scene.add(new THREE.AmbientLight(0x555555));
+const sun=new THREE.DirectionalLight(0xffffff,1.2);
+sun.position.set(4000,800,1200);
+scene.add(sun);
+
+// Star background
+const starCount=2000;
+const starGeometry=new THREE.BufferGeometry();
+const starPositions=[];
+for(let i=0;i<starCount;i++){
+  const x=(Math.random()-0.5)*8000;
+  const y=(Math.random()-0.5)*4000;
+  const z=(Math.random()-0.5)*8000;
+  starPositions.push(x,y,z);
+}
+starGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));
+const starMaterial=new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:true});
+scene.add(new THREE.Points(starGeometry,starMaterial));
+
+// Loader
+const loader=new THREE.TextureLoader();
+
+// Earth
+const earthRadius=160;
+const earthGeo=new THREE.SphereGeometry(earthRadius,64,64);
+const earthMat=new THREE.MeshPhongMaterial({
+  map: await loader.loadAsync('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg'),
+  specularMap: await loader.loadAsync('https://threejs.org/examples/textures/planets/earth_specular_2048.jpg'),
+  normalMap: await loader.loadAsync('https://threejs.org/examples/textures/planets/earth_normal_2048.jpg'),
+  shininess:10
+});
+const earth=new THREE.Mesh(earthGeo,earthMat);
+scene.add(earth);
+
+// Satellite
+const satOrbitRadius=earthRadius+160;
+const sat=new THREE.Group();
+const bodyGeo=new THREE.BoxGeometry(36,18,18);
+const bodyMat=new THREE.MeshPhongMaterial({color:0xaaaaaa});
+sat.add(new THREE.Mesh(bodyGeo,bodyMat));
+const panelGeo=new THREE.BoxGeometry(6,36,0.6);
+const panelMat=new THREE.MeshPhongMaterial({color:0x2222ff,side:THREE.DoubleSide});
+const leftPanel=new THREE.Mesh(panelGeo,panelMat); leftPanel.position.set(-21,0,0); sat.add(leftPanel);
+const rightPanel=leftPanel.clone(); rightPanel.position.set(21,0,0); sat.add(rightPanel);
+sat.position.set(Math.cos(0)*satOrbitRadius,20,Math.sin(0)*satOrbitRadius);
+scene.add(sat);
+
+// Orbit line
+(function(){
+  const pts=[];
+  for(let i=0;i<=128;i++){
+    const a=(i/128)*Math.PI*2;
+    pts.push(new THREE.Vector3(Math.cos(a)*satOrbitRadius,0,Math.sin(a)*satOrbitRadius));
+  }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color:0x8888ff,opacity:0.5,transparent:true})));
+})();
+
+// Meteor (realistic rock)
+const asteroidRadius=32;
+const asteroidGeo=new THREE.IcosahedronGeometry(asteroidRadius,3); // more detail
+const rockTexture = await loader.loadAsync('https://threejs.org/examples/textures/terrain/grasslight-big.jpg'); 
+const rockBump = await loader.loadAsync('https://threejs.org/examples/textures/water/Water_1_M_Normal.jpg'); 
+const asteroidMat=new THREE.MeshPhongMaterial({
+  map: rockTexture,
+  bumpMap: rockBump,
+  bumpScale: 2,
+  shininess: 1,
+  specular: 0x111111
+});
+const asteroid=new THREE.Mesh(asteroidGeo,asteroidMat);
+asteroid.rotationSpeed=new THREE.Vector3((Math.random()-0.5)*0.02,(Math.random()-0.5)*0.02,(Math.random()-0.5)*0.02);
+scene.add(asteroid);
+
+// State
+const state={satAngle:0,satSpeed:0.004,asteroidActive:false,intercepted:false,deflected:false,satVel:null,asteroidVel:null};
+
+// Spawn meteor
+function spawnAsteroid(){
+  state.asteroidActive=true; state.intercepted=false; state.deflected=false; state.satVel=null;
+  const offset=20; const angle=state.satAngle + Math.PI/2;
+  asteroid.position.set(Math.cos(angle)*satOrbitRadius,-offset,Math.sin(angle)*satOrbitRadius);
+  asteroid.rotation.set(Math.random()*Math.PI,Math.random()*Math.PI,Math.random()*Math.PI);
+  state.asteroidVel=new THREE.Vector3(0,0,0); asteroid.visible=true;
+}
+
+// Explosion
+function explosion(pos,color=0xffaa00){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(8,8,6), new THREE.MeshBasicMaterial({color}));
+  mesh.position.copy(pos); scene.add(mesh); let life=0;
+  function tick(){life+=0.02; mesh.scale.setScalar(1+life*4); mesh.material.opacity=Math.max(0,1-life); if(life>0.5) scene.remove(mesh); else requestAnimationFrame(tick);}
+  tick();
+}
+
+// Animate
+const clock=new THREE.Clock();
+spawnAsteroid();
+function animate(){
+  const dt=Math.min(0.05,clock.getDelta());
+
+  // Earth rotation
+  earth.rotation.y += 0.15 * dt;
+
+  // Satellite orbit
+  state.satAngle+=state.satSpeed;
+  sat.position.set(Math.cos(state.satAngle)*satOrbitRadius,20*Math.sin(state.satAngle*0.3),Math.sin(state.satAngle)*satOrbitRadius);
+
+  // Meteor rotation
+  if(state.asteroidActive){
+    asteroid.rotation.x+=asteroid.rotationSpeed.x;
+    asteroid.rotation.y+=asteroid.rotationSpeed.y;
+    asteroid.rotation.z+=asteroid.rotationSpeed.z;
+  }
+
+  // Meteor movement and collision
+  if(state.asteroidActive && !state.deflected){
+    const dirToSat=sat.position.clone().sub(asteroid.position).normalize();
+    asteroid.position.add(dirToSat.multiplyScalar(2));
+    if(asteroid.position.distanceTo(sat.position)<asteroidRadius+18){
+      state.deflected=true;
+      const incoming=dirToSat;
+      const perp=new THREE.Vector3().crossVectors(incoming,new THREE.Vector3(0,1,0)).normalize();
+      const deflectAsteroid=incoming.clone().add(perp.multiplyScalar(0.7)).normalize();
+      const deflectSatellite=incoming.clone().add(perp.multiplyScalar(-0.5)).normalize();
+      state.asteroidVel=deflectAsteroid.multiplyScalar(6);
+      state.satVel=deflectSatellite.multiplyScalar(1.2);
+      asteroid.material.color.set(0x775533); // brownish rock when deflected
+      explosion(asteroid.position,0xffaa00);
+    }
+  }
+
+  if(state.deflected){
+    asteroid.position.add(state.asteroidVel.clone().multiplyScalar(40*dt));
+    sat.position.add(state.satVel.clone().multiplyScalar(40*dt));
+    if(asteroid.position.length()>5600){ state.asteroidActive=false; asteroid.visible=false; setTimeout(spawnAsteroid,3000);}
+  }
+
+  sat.lookAt(asteroid.position);
+  renderer.render(scene,camera);
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Resize
+window.addEventListener('resize',()=>{
+  camera.aspect=container.clientWidth/container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth,container.clientHeight);
+});
+})();
+</script>
+</body>
+</html>

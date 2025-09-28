@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Leaderboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: #0b0c10;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    text-align: center;
+    margin: 20px 0;
+    color: #00ffea;
+  }
+  .leaderboard {
+    width: 90%;
+    max-width: 600px;
+    margin: auto;
+    border-collapse: collapse;
+  }
+  .leaderboard th, .leaderboard td {
+    border-bottom: 1px solid #444;
+    padding: 12px;
+    text-align: left;
+  }
+  .leaderboard th {
+    color: #00ffea;
+    font-size: 18px;
+  }
+  .user-row img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 10px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Leaderboard</h1>
+
+<table class="leaderboard">
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>User</th>
+      <th>Score</th>
+    </tr>
+  </thead>
+  <tbody id="leaderboard-body"></tbody>
+</table>
+
+<script>
+  let leaderboard = JSON.parse(localStorage.getItem('funzoneLeaderboard')) || [];
+  leaderboard.sort((a,b) => b.score - a.score);
+
+  const tbody = document.getElementById('leaderboard-body');
+  leaderboard.forEach((user, index) => {
+    const tr = document.createElement('tr');
+    tr.classList.add('user-row');
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td><img src="${user.avatar}" alt="Avatar"> ${user.username}</td>
+      <td>${user.score}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+</script>
+
+</body>
+</html>
